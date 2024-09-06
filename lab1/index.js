@@ -1,5 +1,6 @@
 import express from 'express';
 import { MongoClient } from 'mongodb';
+import randomId from 'random-id';
 
 const uri = "mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.3.0";
 const client = new MongoClient(uri);
@@ -11,7 +12,7 @@ app.use(express.json());
 
 
 app.get('/', function (req, res) {  
-  res.send('/output.jpg')
+  res.send('Yay!')
 });
 
 // app.get('/a', function (req, res) {
@@ -20,7 +21,10 @@ app.get('/', function (req, res) {
 
 app.post("/messages", (req, res) => {
   try{
-    messages.insertOne(req.body);
+    let toInsert = req.body;
+    toInsert["read"] = false; 
+    toInsert["mId"] = randomId(20, 'aA0');
+    messages.insertOne(toInsert);
     res.sendStatus(200);
   }catch(error){
     console.log(error);
@@ -29,13 +33,38 @@ app.post("/messages", (req, res) => {
 });
 
 app.get("/messages", async (req, res) => {
-  let queriedData = await messages.find(req.body).toArray((err, result) => {
+  // let id = ObjectId("66daa44cbac1808c1d7b253e")
+  const queriedData = await messages
+  .find(req.body)
+  .toArray((err, result) => {
     if (err) throw err;
     return result
   })
+  
   console.log(queriedData)
   res.status(200).send(JSON.stringify(queriedData));
 })
+
+app.get("/message/:id", async (req, res) => {
+  const response = await messages.findOne({ "mId":req.params.id }).then((result) => {return result;});
+  res.status(200).send(JSON.stringify(response));
+})
+
+app.patch("/message/:id", (req, res) => {
+  let newVal = {$set: {"read": true}}
+  messages.updateOne({ "mId":req.params.id, "read": false }, newVal).then((result) => {
+    
+    console.log(result.matchedCount + " Documents PATCHED")
+    
+  });
+  res.sendStatus(200);
+})
+
+
+
+app.get('*', (req, res) => {
+  res.status(404).send('404');
+});
 
 let server = app.listen(1337, () => {
   let port = server.address().port
