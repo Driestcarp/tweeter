@@ -10,15 +10,13 @@ const messages = db.collection("messages");
 const app = express();
 app.use(express.json());
 
-
+// Root
 app.get('/', function (req, res) {  
-  res.send('Yay!')
+  res.status(200).send("Hello, World!")
 });
 
-// app.get('/a', function (req, res) {
-//   res.send('AAAAAAAAAAAA World!')
-// });
 
+// Messages
 app.post("/messages", (req, res) => {
   try{
     let toInsert = req.body;
@@ -39,11 +37,15 @@ app.get("/messages", async (req, res) => {
     if (err) throw err;
     return result
   })
-  
-  console.log(queriedData)
   res.status(200).send(queriedData);
 })
 
+app.all("/messages", (req, res) => {
+  res.status(405).send("<h1>You can't do that</h1>");
+})
+
+
+// Message <id>
 app.get("/message/:id", async (req, res) => {
   const response = await messages
         .findOne({ "mId":req.params.id })
@@ -59,11 +61,15 @@ app.patch("/message/:id", async (req, res) => {
   messages.updateOne({ "mId":req.params.id}, newVal).then((result) => {
     console.log(result.matchedCount + " Documents PATCHED")
   });
-  res.sendStatus(200);
+  res.status(200).send(`Updated 'read' on document '${req.params.id}'`);
+})
+
+app.all("/message/:id", (req, res) => {
+  res.status(405).send("<h1>You can't do that</h1>");
 })
 
 
-
+// 404
 app.get('*', (req, res) => {
   res.status(404).send('404');
 });
