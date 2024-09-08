@@ -33,7 +33,6 @@ app.post("/messages", (req, res) => {
 });
 
 app.get("/messages", async (req, res) => {
-  // let id = ObjectId("66daa44cbac1808c1d7b253e")
   const queriedData = await messages
   .find(req.body)
   .toArray((err, result) => {
@@ -42,20 +41,23 @@ app.get("/messages", async (req, res) => {
   })
   
   console.log(queriedData)
-  res.status(200).send(JSON.stringify(queriedData));
+  res.status(200).send(queriedData);
 })
 
 app.get("/message/:id", async (req, res) => {
-  const response = await messages.findOne({ "mId":req.params.id }).then((result) => {return result;});
-  res.status(200).send(JSON.stringify(response));
+  const response = await messages
+        .findOne({ "mId":req.params.id })
+        .then((result) => { return result });
+  res.status(200).send(response);
 })
 
-app.patch("/message/:id", (req, res) => {
-  let newVal = {$set: {"read": true}}
-  messages.updateOne({ "mId":req.params.id, "read": false }, newVal).then((result) => {
-    
+app.patch("/message/:id", async (req, res) => {
+  const response = await messages
+        .findOne({ "mId": req.params.id })
+        .then((result) => {return result;});
+  const newVal = {$set: {"read": !response.read}}
+  messages.updateOne({ "mId":req.params.id}, newVal).then((result) => {
     console.log(result.matchedCount + " Documents PATCHED")
-    
   });
   res.sendStatus(200);
 })
