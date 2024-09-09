@@ -48,20 +48,24 @@ app.all("/messages", (req, res) => {
 // Message <id>
 app.get("/message/:id", async (req, res) => {
   const response = await messages
-        .findOne({ "mId":req.params.id })
-        .then((result) => { return result });
+    .findOne({ "mId":req.params.id })
+    .then((result) => { 
+        return result;
+    });
   res.status(200).send(response);
 })
 
 app.patch("/message/:id", async (req, res) => {
-  const response = await messages
-        .findOne({ "mId": req.params.id })
-        .then((result) => {return result;});
-  const newVal = {$set: {"read": !response.read}}
+  const currentReadStatus = await messages
+    .findOne({ "mId": req.params.id })
+    .then((result) => {
+        return result.read;
+    });
+  const newVal = {$set: {"read": !currentReadStatus }}
   messages.updateOne({ "mId":req.params.id}, newVal).then((result) => {
     console.log(result.matchedCount + " Documents PATCHED")
   });
-  res.status(200).send(`Updated 'read' on document '${req.params.id}'`);
+  res.status(200).send(`Toggled 'read'-status on document '${req.params.id}'`);
 })
 
 app.all("/message/:id", (req, res) => {
