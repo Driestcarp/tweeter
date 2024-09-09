@@ -3,7 +3,7 @@ Content-Type: application/json
 
 {
   "sender": "Anton",
-  "message": "Din mamma"
+  "message": "Min mamma"
 }
 
 
@@ -12,9 +12,21 @@ Content-Type: application/json
 
 POST http://localhost:1337/messages HTTP/1.1
 Content-Type: application/json
+//gives error
 
 {
   "sender": "Albin",
+  "message": "fuck something"
+}
+
+
+###
+
+POST http://localhost:1337/messages HTTP/1.1
+Content-Type: application/json
+//gives error
+
+{
   "message": "something else"
 }
 
@@ -24,25 +36,35 @@ GET http://localhost:1337/messages HTTP/1.1
 Content-Type: application/json
 
 {
-  "sender": "Anton",
-  "read": false
+  
 }
 
 
 ###
 
-GET http://localhost:1337/message/9kDaa0I1USxbz4XxuKy0 HTTP/1.1
+GET http://localhost:1337/messages/9kDaa0I1USxbz4XxuKy0 HTTP/1.1
 Content-Type: application/json
 
 {
-  // "mId": "9kDaa0I1USxbz4XxuKy0"
+  
 }
 ###
 
-PATCH http://localhost:1337/message/9kDaa0I1USxbz4XxuKy0 HTTP/1.1
+PATCH http://localhost:1337/messages/9kDaa0I1USxbz4XxuKy0 HTTP/1.1
 Content-Type: application/json
 
 {
   // "mId": "9kDaa0I1USxbz4XxuKy0"
 }
+
+###
+
+PATCH http://localhost:1337/messages/uKyskdjhfksd0 HTTP/1.1
+Content-Type: application/json
+//gives error
+
+{
+  // "mId": ""
+}
+
 

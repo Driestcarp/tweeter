@@ -1,6 +1,7 @@
 import express from 'express';
 import { MongoClient } from 'mongodb';
 import randomId from 'random-id';
+import { BadWordError } from './error.mjs';
 
 const uri = "mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.3.0";
 const client = new MongoClient(uri);
@@ -22,11 +23,27 @@ app.post("/messages", (req, res) => {
     let toInsert = req.body;
     toInsert["read"] = false; 
     toInsert["mId"] = randomId(20, 'aA0');
+    if (!toInsert.message || !toInsert.sender || Object.keys(toInsert).length !== 4) {
+      throw SyntaxError;
+    } 
+    let badWords = ["hej", "fuck", "din mamma"]
+    badWords.forEach((word) => {
+        if (toInsert.message.toLowerCase().includes(word)){
+          throw BadWordError
+        }
+    })
+   
     messages.insertOne(toInsert);
     res.sendStatus(200);
   }catch(error){
-    console.log(error);
-    res.sendStatus(418);
+    if (error.name === "BadWordError"){
+      res.status(418).send("Fy på dig, fult ord")
+    }
+    else{
+      //  console.log(error);
+      res.sendStatus(400);
+    }
+   
   }
 });
 
@@ -46,35 +63,59 @@ app.all("/messages", (req, res) => {
 
 
 // Message <id>
-app.get("/message/:id", async (req, res) => {
-  const response = await messages
-    .findOne({ "mId":req.params.id })
-    .then((result) => { 
-        return result;
-    });
-  res.status(200).send(response);
+app.get("/messages/:id", async (req, res) => {
+  try {
+    const response = await messages
+      .findOne({ "mId":req.params.id })
+      .then((result) => { 
+          return result;
+      });
+      if (response === null) {
+        throw TypeError;
+      }
+    res.status(200).send(response);
+  }
+  catch (err) {
+    if (err.name === "TypeError"){
+      res.sendStatus(400);
+    }
+    else {
+      res.sendStatus(500)
+    }
+  }
 })
 
-app.patch("/message/:id", async (req, res) => {
-  const currentReadStatus = await messages
-    .findOne({ "mId": req.params.id })
-    .then((result) => {
-        return result.read;
+
+app.patch("/messages/:id", async (req, res) => {
+  try {
+    const currentReadStatus = await messages
+      .findOne({ "mId": req.params.id })
+      .then((result) => {
+          return result.read;
+      });
+    const newVal = {$set: {"read": !currentReadStatus }}
+    messages.updateOne({ "mId":req.params.id}, newVal).then((result) => {
+      console.log(result.matchedCount + " Documents PATCHED")
     });
-  const newVal = {$set: {"read": !currentReadStatus }}
-  messages.updateOne({ "mId":req.params.id}, newVal).then((result) => {
-    console.log(result.matchedCount + " Documents PATCHED")
-  });
-  res.status(200).send(`Toggled 'read'-status on document '${req.params.id}'`);
+    res.status(200).send(`Toggled 'read'-status on document '${req.params.id}'`);
+  }
+  catch (err) {
+    if (err.name === "TypeError"){
+      res.sendStatus(400);
+    }
+    else {
+      res.sendStatus(500)
+    }
+  }
 })
 
-app.all("/message/:id", (req, res) => {
+app.all("/messages/:id", (req, res) => {
   res.status(405).send("<h1>You can't do that</h1>");
 })
 
 
 // 404
-app.get('*', (req, res) => {
+app.all('*', (req, res) => {
   res.status(404).send('404');
 });
 
