@@ -58,7 +58,7 @@ app.get("/messages", async (req, res) => {
 })
 
 app.all("/messages", (req, res) => {
-  res.status(405).send("<h1>You can't do that</h1>");
+  res.status(405).send("You can't do that");
 })
 
 
