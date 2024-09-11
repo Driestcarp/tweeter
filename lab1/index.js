@@ -110,13 +110,13 @@ app.patch("/messages/:id", async (req, res) => {
 })
 
 app.all("/messages/:id", (req, res) => {
-  res.status(405).send("<h1>You can't do that</h1>");
+  res.status(405).send("You can't do that");
 })
 
 
 // 404
 app.all('*', (req, res) => {
-  res.status(404).send('404');
+  res.status(404).send('404 Not Found');
 });
 
 let server = app.listen(1337, () => {
