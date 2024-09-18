@@ -1,23 +1,22 @@
 import assert from 'assert';
+import request from 'supertest';
+// import {app} from "./index.js";
 
 
 describe("POST", () => {
-  describe("Correct POST", () => {
-    it("A correct POST", async () => {
-        let res = await fetch("http://localhost:1337/messages", {
-              method: "POST",
-              headers: {
-                  "Content-Type": "application/json",
-                  },
-            body: JSON.stringify({
-                  sender: "John Doe",
-                  message: "johndoe@example.com",
-            }),
-          });
-      assert.equal(res.status, 200);
-      assert.equal(res.statusText, "OK")
-    })
-  });
+  // describe("Correct POST", () => {
+  //   it("A correct POST", async () => {
+  //     request(app).post("/messages").send({sender: "Stefan", message: "meddelande"}).set('Accept', 'application/json').expect(200);
+  //     // assert.equal(res.status, 200);
+  //     // assert.equal(res.statusText, )
+  //   })
+  // },
+  // describe("Incorrect POST", () => {
+  //   it("A correct POST", async () => {
+  //     request(app).post("/messages").send({sender: "Stefan", message: "meddelande", troll: " sdf"}).set('Accept', 'application/json').expect(400);
+  //     // assert.equal(res.status, 400);
+  //   })
+  // }));
   describe("Incorrect POST", () => {
     it("Wrong amount of parameters", async () => {
         let res = await fetch("http://localhost:1337/messages", {
@@ -48,9 +47,8 @@ describe("POST", () => {
     assert.equal(res.status, 418);
     assert.equal(res.statusText, "I'm a Teapot")
   })
-  });
-});
-
+  }
+);
 
 describe("GET", () => {
   describe("Correct GET", () => {
@@ -120,6 +118,7 @@ describe("PATCH", () => {
 });
 
 describe("ALL", () => {
+
   describe("Correct ALL", () => {
     it("PATCH on wrong endpoint (405 error)", async () => {
       let res = await fetch("http://localhost:1337/messages", {
@@ -127,6 +126,7 @@ describe("ALL", () => {
         headers: {
           "Content-Type": "application/json",
         }
+      })
     });
     assert.notEqual(res.status, 200)
     assert.equal(res.status, 405)
@@ -154,15 +154,4 @@ describe("ALL", () => {
     assert.equal(res.status, 404)
     assert.equal(res.statusText, "Not Found")
     })
-  });
-});
-      //   fetch("http://localhost:1337/messages", {
-      //       method: "POST",
-      //       headers: {
-      //           "Content-Type": "application/json",
-      //       },
-      //       body: JSON.stringify({
-      //           sender: "John Doe",
-      //           message: "johndoe@example.com",
-      //       }),
-      //   });
+})})

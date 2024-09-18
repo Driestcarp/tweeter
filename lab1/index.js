@@ -95,7 +95,7 @@ app.patch("/messages/:id", async (req, res) => {
       });
     const newVal = {$set: {"read": !currentReadStatus }}
     messages.updateOne({ "mId":req.params.id}, newVal).then((result) => {
-      console.log(result.matchedCount + " Documents PATCHED")
+      //console.log(result.matchedCount + " Documents PATCHED")
     });
     res.status(200).send(`Toggled 'read'-status on document '${req.params.id}'`);
   }
@@ -119,7 +119,8 @@ app.all('*', (req, res) => {
   res.status(404).send('404 Not Found');
 });
 
-let server = app.listen(1337, () => {
-  let port = server.address().port
-  console.log(`Listening on http://127.0.0.1:${port}`)
+app.listen(1337, () => {
+  console.log(`Listening on http://127.0.0.1:1337`)
 })
+
+export {app}
