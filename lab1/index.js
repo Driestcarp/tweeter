@@ -2,14 +2,19 @@ import express from 'express';
 import { MongoClient } from 'mongodb';
 import randomId from 'random-id';
 import { BadWordError } from './error.mjs';
+import mongoSanitize from 'express-mongo-sanitize';
+
+
 
 const uri = "mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.3.0";
 const client = new MongoClient(uri);
 const db = client.db("labdb");
 const messages = db.collection("messages");
 
+
 const app = express();
 app.use(express.json());
+app.use(mongoSanitize());
 
 // Root
 app.get('/', function (req, res) {  
@@ -26,7 +31,7 @@ app.post("/messages", (req, res) => {
     if (!toInsert.message || !toInsert.sender || Object.keys(toInsert).length !== 4) {
       throw SyntaxError;
     } 
-    let badWords = ["hej", "fuck", "din mamma"]
+    let badWords = ["hej", "fuck", "din mamma", "$"]
     badWords.forEach((word) => {
         if (toInsert.message.toLowerCase().includes(word)){
           throw BadWordError
@@ -111,6 +116,11 @@ app.patch("/messages/:id", async (req, res) => {
 
 app.all("/messages/:id", (req, res) => {
   res.status(405).send("You can't do that");
+})
+
+// Påskägg
+app.all("/teapot", (req, res) => {
+  res.sendStatus(418);
 })
 
 

@@ -67,4 +67,7 @@ Content-Type: application/json
   // "mId": ""
 }
 
+###
+
+DELETE http://localhost:1337/teapot HTTP/1.1
 
