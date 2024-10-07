@@ -1,20 +1,78 @@
-const textArea = document.getElementById("ta")
-const button = document.getElementById("post")
-const erroeMsg = document.getElementById("errorMsg")
+const textArea = document.getElementById("ta");
+const button = document.getElementById("post");
+const errorMsg = document.getElementById("errorMsg");
+const messageList = document.getElementById("messagesList");
+const senderField = document.getElementById("sender");
 
-button.addEventListener("click", () => {
+async function loadData() {
+    messageList.innerHTML = ""
+    const response = await fetch("http://localhost:1337/messages", {
+        method: "GET"
+    });  
+    if (!response.ok) {
+        console.error('Error:', response.statusText);
+        return;
+    }
+
+    const data = await response.json();
+    data.forEach((item) => {
+        let check = ""
+        if (item.read) {
+            check = "checked"
+        }
+        messageList.innerHTML += `<li>
+        <div class="List" id="${item.mId}">
+            <p>${item.sender}</p>
+            <p>${item.message}</p>
+            <input type="checkbox" name="read" value="${item.mId}" ${check}/>
+            <label for="read">Read</label>
+        </div>
+        </li>`
+    })
+
+    var checkboxes = document.querySelectorAll("input[type=checkbox][name=read]");
+    checkboxes.forEach(function(checkbox) {
+        checkbox.addEventListener('change', async function() {
+            await fetch(`http://localhost:1337/messages/${this.value}`, {
+                method: "PATCH"
+            })
+        })
+    });
+}
+
+button.addEventListener("click", async () => {
     let text = textArea.value;
-    if (text === ""){
-        erroeMsg.innerHTML = "Can't be empty"
+    let sender = senderField.value;
+    if (text === "" || sender === "") {
+        errorMsg.innerHTML = "Can't be empty"
+        return
     }
-    else if (text.length >= 140){
-
-        erroeMsg.innerHTML = "Message can be a maximum of 140 chars!"
+    else if (text.length > 140) {
+        errorMsg.innerHTML = "Message can be a maximum of 140 chars!"
+        return
     }
-    else{
-        textArea.value = "";
-        console.log(text);
+    else if (sender.length > 30) {
+        errorMsg.innerHTML = "That's not your real name"
+        return
     }
+    errorMsg.innerHTML = "";
+    textArea.value = "";
+    senderField.value = "";
+    const res = await fetch("http://localhost:1337/messages", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            sender: sender,
+            message: text
+        })
+    });
+    if (res.status === 418) {
+        errorMsg.innerHTML = "Bad Words are not permitted"
+        return;
+    }
+    loadData()
 })
 
-document.getElementById("cookies").innerHTML = document.cookie
+loadData()

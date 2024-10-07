@@ -4,6 +4,8 @@ import randomId from 'random-id';
 import { BadWordError } from './error.mjs';
 import mongoSanitize from 'express-mongo-sanitize';
 
+import cors from 'cors';
+
 
 
 const uri = "mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.3.0";
@@ -13,6 +15,7 @@ const messages = db.collection("messages");
 
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 app.use(mongoSanitize());
 

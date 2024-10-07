@@ -19,12 +19,21 @@ h1{
 }
 .top-part{
     display: grid;
+    grid-template-rows: 1fr 1fr;
     grid-template-columns: 9fr 1fr;
     grid-gap: 1rem;
     width: 95%;
     height: 200px;
     margin-bottom: 10px;
     
+}
+#sender{
+    width: 100%;
+    border: 1px black solid;
+    border-radius: 20px;
+    resize: none;
+    font-size: 1em;
+    padding: 20px;
 }
 .cont > textarea{
     padding: 20px;
@@ -38,6 +47,7 @@ h1{
 
 
 .post-button {
+    grid-row: span 2;
     width: 20rem;
     font-size: 50px;
     border-radius: 20px;
@@ -60,4 +70,18 @@ hr{
     height: 1px;
     background-color: black;
     width: 95%;
+}
+.List{
+    border: 1px black solid;
+    border-radius: 20px;
+    padding-left: 15px;
+    padding-right: 15px;
+    padding-top: 15px;
+    padding-bottom: 15px;
+    min-width: 200px;
+    margin-bottom: 20px;
+}
+
+ul {
+    list-style-type: none;
 }
