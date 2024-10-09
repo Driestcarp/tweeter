@@ -3,6 +3,7 @@ import { MongoClient, ServerApiVersion } from 'mongodb';
 import mongoSanitize from 'express-mongo-sanitize';
 import cors from "cors";
 import md5 from "js-md5";
+import { v4 as uuidv4 } from "uuid";
 
 const uri = "mongodb+srv://admin:admin@tdp013-project.fokmv.mongodb.net/?retryWrites=true&w=majority&appName=tdp013-Project";
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
@@ -32,7 +33,8 @@ app.post('/register', async (req, res) => {
             password: hash,
             email: req.body.email,
             firstname: req.body.firstname,
-            lastname: req.body.lastname 
+            lastname: req.body.lastname,
+            sessionToken: ""
         });
         res.status(200).send("added user");
     } catch(error) {
@@ -60,17 +62,13 @@ app.post('/register', async (req, res) => {
 });
 
 app.post('/login', async (req,res) => {
+    let token = uuidv4()
     let temp = await users.findOne({username: req.body.username});
     if (temp !== null){
         let hash = md5(`**${req.body.username}_|_${req.body.password}??`);
         if(temp.password == hash){
-            res.status(200).send({
-                id: temp._id,
-                username: temp.username,
-                email: temp.email,
-                firstname: temp.firstname,
-                lastname: temp.lastname
-            })
+            users.updateOne({"username": req.body.username}, {$set: {"sessionToken": token}})
+            res.status(200).send({"token": token})
             return
         }
     }
@@ -78,6 +76,38 @@ app.post('/login', async (req,res) => {
 
 });
 
+app.get("/getcookie/:cookie", async (req, res) => {
+    try {
+        const response = await messages
+          .findOne({ "mId":req.params.id })
+          .then((result) => { 
+              return result;
+          });
+          if (response === null) {
+            throw TypeError;
+          }
+        res.status(200).send(response);
+      }
+      catch (err) {
+        if (err.name === "TypeError"){
+          res.sendStatus(400);
+        }
+        else {
+          res.sendStatus(500)
+        }
+      }
+});
+
+
+app.get("/messages", async (req, res) => {
+    const queriedData = await messages
+    .find(req.body)
+    .toArray((err, result) => {
+      if (err) throw err;
+      return result
+    })
+    res.status(200).send(queriedData);
+})
 
 app.listen(8080, () => {
     console.log("Listening on localhost:8080");

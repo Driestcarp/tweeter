@@ -14,8 +14,14 @@ const db = client.db("labdb");
 const messages = db.collection("messages");
 
 
+
 const app = express();
-app.use(cors());
+app.use(cors(
+  {
+    origin: 'http://127.0.0.1:5500' 
+
+  }
+));
 app.use(express.json());
 app.use(mongoSanitize());
 
@@ -34,7 +40,7 @@ app.post("/messages", (req, res) => {
     if (!toInsert.message || !toInsert.sender || Object.keys(toInsert).length !== 4) {
       throw SyntaxError;
     } 
-    let badWords = ["hej", "fuck", "din mamma", "$"]
+    let badWords = ["fuck", "din mamma", "$", "<", ">"]
     badWords.forEach((word) => {
         if (toInsert.message.toLowerCase().includes(word)){
           throw BadWordError

@@ -15,8 +15,9 @@ async function loadData() {
     }
 
     const data = await response.json();
-    data.forEach((item) => {
-        let check = ""
+    for (let i = data.length - 1; i >= 0; i--) {
+        let item = data[i];
+        let check = "";
         if (item.read) {
             check = "checked"
         }
@@ -28,14 +29,19 @@ async function loadData() {
             <label for="read">Read</label>
         </div>
         </li>`
-    })
+    };
 
     var checkboxes = document.querySelectorAll("input[type=checkbox][name=read]");
     checkboxes.forEach(function(checkbox) {
         checkbox.addEventListener('change', async function() {
-            await fetch(`http://localhost:1337/messages/${this.value}`, {
-                method: "PATCH"
-            })
+            try{
+                await fetch(`http://localhost:1337/messages/${this.value}`, {
+                    method: "PATCH"
+                })
+            }
+            catch{
+                this.checked = false;
+            }
         })
     });
 }
@@ -75,4 +81,8 @@ button.addEventListener("click", async () => {
     loadData()
 })
 
-loadData()
+// loadData()
+// window.onload = async () => {
+//     loadData()
+// }
+// window.onload = loadData()
