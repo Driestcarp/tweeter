@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from 'vue'
 let user = "";
-console.log(sessionStorage);
 
 function getCookie(name) {
     console.log(document.cookie)
@@ -18,19 +17,42 @@ function getCookie(name) {
   return null; // Return null if cookie not found
 }
 
-let cookie = getCookie("sessionToken");
-console.log(cookie);
-
-
+const data = ref({});
+const username = ref("");
 const isLoggedIn = ref(false);
-if (sessionStorage.getItem("username")){
-    user = sessionStorage.getItem("username")
-    isLoggedIn.value = true;
+// async function temp(){
+//     try {
+//         const response = fetch(`http://localhost:8080/getcookie/${cookie}`, {
+//             method: "GET"
+//         }).then(( res ) => {
+//             data = res.json()
+//         });
+//         // data = response.json().then((res) => { res });  
+//     } catch {
+//         alert("AAAAAAAAAAAA")
+//     }
 
-} else {
-    user = "Signed Out";
-    //window.location.replace("/login");
+// }
+
+async function temp() {
+    try {
+        const response = await fetch(`http://localhost:8080/getcookie/${getCookie("sessionToken")}`, {
+            method: "GET"
+        });
+        data.value = await response.json().then((d)=>{ return d });
+        isLoggedIn.value = true
+    } catch (error) {
+        alert("Error fetching data");
+        console.error(error);
+    }
+
+    if (isLoggedIn.value){
+        username.value = data.value.username
+    } else {
+        username.value = "Signed Out";
+    }
 }
+temp();
 
 
 
@@ -52,12 +74,22 @@ if (sessionStorage.getItem("username")){
 //     }
 // }
 
-const username = ref(user)
-function signout() {
-  sessionStorage.removeItem("username");
-  isLoggedIn.value = false; 
-  username.value = "Signed Out"
+async function signout() {
+    try {
+        const response = await fetch(`http://localhost:8080/signout/${getCookie("sessionToken")}`, {
+            method: "PUT",
+        });  
+    } catch (error) {
+        alert(error.response?.data?.message || 'An error occurred');
+    }
+    var Cookies = document.cookie.split(';');
+    for (var i = 0; i < Cookies.length; i++) {
+        document.cookie = Cookies[i] + "=; expires="+ new Date(0).toUTCString();
+    }
+    isLoggedIn.value = false; 
+    username.value = "Signed Out"
 }
+
 </script>
 
 <template>

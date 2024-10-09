@@ -26,6 +26,17 @@ app.post('/register', async (req, res) => {
         res.status(400).send("Allt är ditt fel")
         return;
     }
+    if(
+        req.body.username === "" ||
+        req.body.password === "" ||
+        req.body.email === "" ||
+        req.body.firstname === "" ||
+        req.body.lastname === ""
+    )
+    {
+        res.sendStatus(418)
+        return
+    }
     let hash = md5(`**${req.body.username}_|_${req.body.password}??`);
     try {
         users.insertOne({
@@ -41,23 +52,6 @@ app.post('/register', async (req, res) => {
         res.status(400).send("Allt är ditt fel")
     }
     
-//   try{
-//     let toInsert = req.body;
-//     if (!toInsert.username || !toInsert.password) {
-//       throw SyntaxError;
-//     } 
-   
-//     messages.insertOne(toInsert);
-//     res.sendStatus(200);
-//   }catch(error){
-//     if (error.name === "BadWordError"){
-//       res.status(418).send("Fy på dig, fult ord")
-//     }
-//     else{
-//       res.sendStatus(400);
-//     }
-   
-//   }
 
 });
 
@@ -78,15 +72,16 @@ app.post('/login', async (req,res) => {
 
 app.get("/getcookie/:cookie", async (req, res) => {
     try {
-        const response = await messages
-          .findOne({ "mId":req.params.id })
-          .then((result) => { 
-              return result;
-          });
-          if (response === null) {
+        const response = await users.findOne({ "sessionToken": req.params.cookie });
+        if (response === null) {
             throw TypeError;
-          }
-        res.status(200).send(response);
+        }
+        res.status(200).send({
+            "username": response.username,
+            "firstname": response.firstname,
+            "lastname": response.lastname,
+            "email": response.email
+        });
       }
       catch (err) {
         if (err.name === "TypeError"){
@@ -97,6 +92,15 @@ app.get("/getcookie/:cookie", async (req, res) => {
         }
       }
 });
+
+app.put("/signout/:cookie", (req, res) => {
+    try {
+        users.updateOne({"sessionToken": req.params.cookie}, {$set: {"sessionToken": ""}})
+        res.sendStatus(200)
+    } catch {
+        res.sendStatus(418)
+    }
+})
 
 
 app.get("/messages", async (req, res) => {
