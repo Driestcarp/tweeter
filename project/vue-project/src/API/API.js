@@ -10,6 +10,7 @@ const uri = "mongodb+srv://admin:admin@tdp013-project.fokmv.mongodb.net/?retryWr
 const client = new MongoClient(uri);
 const db = client.db("Twtr");
 const users = db.collection("users");
+const posts = db.collection("posts");
 
 const app = express();
 app.use(express.json());
@@ -20,6 +21,43 @@ app.use(cors());
 app.get('/', (req, res) => {  
     res.status(200).send("Hello, World!")
 });
+
+
+app.post("/createPost", (req, res) => {
+    try{
+      let toInsert = req.body;
+      let date = new Date()
+      let formattedDate = date.getDate() + '/' + (date.getMonth() + 1) + '/' + date.getFullYear() + ' ' + 
+                    date.getHours() + ':' + date.getMinutes() + ':' + date.getSeconds();
+      toInsert["date"] = formattedDate;
+      console.log(toInsert.date)
+      if (!toInsert.text || !toInsert.sender || !toInsert.date || Object.keys(toInsert).length !== 3) {
+        throw SyntaxError;
+      } 
+      let badWords = ["$", "<", ">"]
+      badWords.forEach((word) => {
+          if (toInsert.text.toLowerCase().includes(word)){
+            throw SyntaxError
+          }
+      })
+     
+      posts.insertOne(toInsert);
+      res.sendStatus(200);
+    }
+    catch(error){
+        res.sendStatus(400);     
+    }
+  });
+
+app.get("/posts", async (req, res) => {
+    const queriedData = await posts
+    .find({})
+    .toArray((err, result) => {
+      if (err) throw err;
+      return result
+    })
+    res.status(200).send(queriedData);
+})
 
 app.post('/register', async (req, res) => {
     if (await users.findOne({username: req.body.username}) !== null){
@@ -80,7 +118,8 @@ app.get("/getcookie/:cookie", async (req, res) => {
             "username": response.username,
             "firstname": response.firstname,
             "lastname": response.lastname,
-            "email": response.email
+            "email": response.email,
+            "id": `${response._id}`
         });
       }
       catch (err) {

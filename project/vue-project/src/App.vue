@@ -1,40 +1,25 @@
+
 <script setup>
+import { newPost, loadPosts } from './app';
 import { ref } from 'vue'
-let user = "";
-
-function getCookie(name) {
+const getCookie = (name) => {
     console.log(document.cookie)
-  let cookieArr = document.cookie.split(";"); // Get all cookies
-
-  for (let i = 0; i < cookieArr.length; i++) {
-    let cookiePair = cookieArr[i].split("="); // Split cookie into key and value
-
-    // Remove leading space and compare the cookie name
-    if (name == cookiePair[0].trim()) {
-      return decodeURIComponent(cookiePair[1]); // Return cookie value
+    let cookieArr = document.cookie.split(";");
+    for (let i = 0; i < cookieArr.length; i++) {
+        let cookiePair = cookieArr[i].split("=");
+        if (name == cookiePair[0].trim()) {
+            return decodeURIComponent(cookiePair[1]);
+        }
     }
-  }
-  return null; // Return null if cookie not found
+    return null;
 }
 
 const data = ref({});
 const username = ref("");
 const isLoggedIn = ref(false);
-// async function temp(){
-//     try {
-//         const response = fetch(`http://localhost:8080/getcookie/${cookie}`, {
-//             method: "GET"
-//         }).then(( res ) => {
-//             data = res.json()
-//         });
-//         // data = response.json().then((res) => { res });  
-//     } catch {
-//         alert("AAAAAAAAAAAA")
-//     }
+const postText = ref("");
 
-// }
-
-async function temp() {
+async function chechLogin() {
     try {
         const response = await fetch(`http://localhost:8080/getcookie/${getCookie("sessionToken")}`, {
             method: "GET"
@@ -45,35 +30,13 @@ async function temp() {
         alert("Error fetching data");
         console.error(error);
     }
-
     if (isLoggedIn.value){
         username.value = data.value.username
     } else {
         username.value = "Signed Out";
     }
 }
-temp();
-
-
-
-// async function getdata()
-// {
-//     try {
-//         const response = await fetch('http://localhost:8080/messages', {
-//             method: "GET",
-//             headers: {
-//                 "Content-Type": "application/json"
-//             },
-//             body: JSON.stringify({
-//                 username: sessionStorage.getItem("username"),
-//             })
-//         });
-//         const data = await response.json();    
-//     } catch (error) {
-//         alert(error.response?.data?.message || 'An error occurred');
-//     }
-// }
-
+chechLogin();
 async function signout() {
     try {
         const response = await fetch(`http://localhost:8080/signout/${getCookie("sessionToken")}`, {
@@ -92,13 +55,68 @@ async function signout() {
 
 </script>
 
+
 <template>
     <h1>{{ username }}</h1>
     <div id="app">
         <a v-if="!isLoggedIn" href="/login">To login</a>
-        <button v-if="isLoggedIn"  @click="signout">Sign out</button>
+        <button v-if="isLoggedIn" @click="signout">Sign out</button>
     </div>
-    <div id="app">
-        <button  @click="getdata">AAA</button>
+    <!-- <div id="app">
+    </div> -->
+    <div class="cont">
+        <textarea v-model="postText" id="postText" placeholder="Write Your Message"></textarea>
+
+        <button class="post-button" @click="newPost(data.id, postText)" id="post">Post</button>
+        <p id="errorMsg"></p>
     </div>
+
+    <div  @loadstart="loadPosts()"  v-on:load="loadPosts()">
+        <button @click="loadPosts"></button>
+    </div>
+    
 </template>
+
+<style>
+
+
+.cont > textarea{
+    padding: 20px;
+    height: 100%;
+    width: 90%;
+    border: 1px black solid;
+    border-radius: 20px;
+    resize: none;
+    font-size: 2em;
+}
+
+
+.post-button {
+    grid-row: span 2;
+    width: 20rem;
+    font-size: 50px;
+    border-radius: 20px;
+    border: 1px black solid;
+}
+
+.post-button:hover {
+    background-color:rgb(255, 0, 0);
+}
+
+.post-button:active {
+    background-color: rgb(0, 255, 0);
+}
+.message-max{
+    align-self: flex-start;
+    color: red;
+    margin-left: 2.5%;    
+}
+
+#errorMsg {
+    color: red;
+}
+</style>
+
+
+
+
