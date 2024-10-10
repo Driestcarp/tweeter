@@ -34,35 +34,6 @@ const login = async () => {
     }
 };
 
-const register = async () => {
-    try {
-        const response = await fetch('http://localhost:8080/login', {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                username: username.value,
-                password: password.value
-            })
-        });
-        
-        const data = await response.json();
-        console.log(data.token)
-        let now = new Date();
-        now.setTime(now.getTime() + (1 * 24 * 60 * 60 * 1000)); // 1 day in milliseconds
-        let expires = "expires=" + now.toUTCString();
-        document.cookie = `sessionToken=${data.token};` + expires + ";path=/";
-
-
-        //alert(data);
-        // sessionStorage.setItem("username", "data");
-        // alert(sessionStorage.getItem("username"));
-        window.location.replace("/");
-    } catch (error) {
-        alert(error.response?.data?.message || 'An error occurred');
-    }
-};
 </script>
 
 <template>

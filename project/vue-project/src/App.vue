@@ -1,6 +1,7 @@
 
 <script setup>
 import { newPost, loadPosts } from './app';
+import Posts from './components/Posts.vue';
 import { ref } from 'vue'
 const getCookie = (name) => {
     console.log(document.cookie)
@@ -27,7 +28,6 @@ async function chechLogin() {
         data.value = await response.json().then((d)=>{ return d });
         isLoggedIn.value = true
     } catch (error) {
-        alert("Error fetching data");
         console.error(error);
     }
     if (isLoggedIn.value){
@@ -52,28 +52,24 @@ async function signout() {
     isLoggedIn.value = false; 
     username.value = "Signed Out"
 }
-
 </script>
 
 
-<template>
+<template >
     <h1>{{ username }}</h1>
     <div id="app">
         <a v-if="!isLoggedIn" href="/login">To login</a>
         <button v-if="isLoggedIn" @click="signout">Sign out</button>
     </div>
-    <!-- <div id="app">
-    </div> -->
-    <div class="cont">
+    <div class="cont" v-if="isLoggedIn" >
         <textarea v-model="postText" id="postText" placeholder="Write Your Message"></textarea>
 
-        <button class="post-button" @click="newPost(data.id, postText)" id="post">Post</button>
+        <button class="post-button" @click="newPost(data.id, postText), postText = ''" id="post">Post</button>
         <p id="errorMsg"></p>
     </div>
+    <hr>
+    <Posts />
 
-    <div  @loadstart="loadPosts()"  v-on:load="loadPosts()">
-        <button @click="loadPosts"></button>
-    </div>
     
 </template>
 

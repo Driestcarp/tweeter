@@ -1,9 +1,11 @@
 import express from "express";
-import { MongoClient, ServerApiVersion } from 'mongodb';
+import { MongoClient, ServerApiVersion, ObjectId } from 'mongodb';
 import mongoSanitize from 'express-mongo-sanitize';
 import cors from "cors";
 import md5 from "js-md5";
 import { v4 as uuidv4 } from "uuid";
+import http from "http";
+import { Server } from "socket.io";
 
 const uri = "mongodb+srv://admin:admin@tdp013-project.fokmv.mongodb.net/?retryWrites=true&w=majority&appName=tdp013-Project";
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
@@ -13,15 +15,53 @@ const users = db.collection("users");
 const posts = db.collection("posts");
 
 const app = express();
+const server = http.createServer(app);
+const io = new Server(server, {
+    cors: {
+        origins: "http://localhost:5173/",  // Allow your frontend origin
+        methods: ["GET", "POST"]
+    }
+});
+
+
+
+
+app.use(express.static('client'));
 app.use(express.json());
 app.use(mongoSanitize());
-app.use(cors());
+app.use(cors({
+    origins: ["http://127.0.0.1:5173"]
+}));
 
+
+const changeStream = posts.watch();
+changeStream.on('change', next => {
+    console.log("Database updated");
+    
+    io.emit('broadcast',"AAA")
+        
+    
+});
 
 app.get('/', (req, res) => {  
     res.status(200).send("Hello, World!")
 });
 
+app.get("/user/:id", async (req, res) => {
+    try {
+        let o_id = new ObjectId(req.params.id)
+        const response = await users.findOne({_id: o_id})
+        res.status(200).send({
+            "username": response.username,
+            "firstname": response.firstname,
+            "lastname": response.lastname})
+        return
+    } catch {
+        console.log("fel")
+        res.sendStatus(404)
+        return
+    }
+});
 
 app.post("/createPost", (req, res) => {
     try{
@@ -133,9 +173,7 @@ app.get("/getcookie/:cookie", async (req, res) => {
 });
 
 app.put("/signout/:cookie", (req, res) => {
-    try {
-        users.updateOne({"sessionToken": req.params.cookie}, {$set: {"sessionToken": ""}})
-        res.sendStatus(200)
+    try {connection
     } catch {
         res.sendStatus(418)
     }
@@ -152,6 +190,13 @@ app.get("/messages", async (req, res) => {
     res.status(200).send(queriedData);
 })
 
-app.listen(8080, () => {
+io.on('connection', (socket) => {
+    console.log('a user connected');
+    socket.on('disconnect', () => {
+      console.log('user disconnected');
+    });
+  });
+
+server.listen(8080, () => {
     console.log("Listening on localhost:8080");
 });
