@@ -268,10 +268,12 @@ app.patch("/sendRequest", async (req, res) => {
     let friendUsername = req.body.friendUsername;
     let username = req.body.username;
     let friendId = new ObjectId( await getIdInstedOfUsername(friendUsername));
-    if(friendUsername === username){
+    const currentFriends = await users.findOne({ "username": friendUsername, friendList: username });
+    if(friendUsername === username || currentFriends){
         res.sendStatus(200);
         return
     }
+        
     try{
         users.updateOne(
         { _id: friendId },
