@@ -36,7 +36,7 @@ async function checkLogin() {
         username.value = "Signed Out";
     }
     let now = new Date();
-    now.setTime(now.getTime() + (1 * 24 * 60 * 60 * 1000)); // 1 day in milliseconds
+    now.setTime(now.getTime() + (1 * 24 * 60 * 60 * 1000));
     let expires = "expires=" + now.toUTCString();
     console.log(data.value.friendList)
     document.cookie = `friendList=${data.value.friendList};` + expires + ";path=/";

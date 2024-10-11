@@ -18,8 +18,8 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
     cors: {
-        origins: "http://localhost:5173/",  // Allow your frontend origin
-        methods: ["GET", "POST"]
+        origins: "http://localhost:5173/",
+        methods: ["GET", "POST", "PATCH"]
     }
 });
 
@@ -28,7 +28,8 @@ app.use(express.static('client'));
 app.use(express.json());
 app.use(mongoSanitize());
 app.use(cors({
-    origins: ["http://127.0.0.1:5173"]
+    origins: ["http://127.0.0.1:5173"],
+    methods: ["GET", "POST", "PATCH", "PUT"]
 }));
 
 
@@ -135,7 +136,8 @@ app.post('/register', async (req, res) => {
             firstname: req.body.firstname,
             lastname: req.body.lastname,
             sessionToken: "",
-            friendList: [req.body.username]
+            friendList: [req.body.username],
+            friendRequests: []
         });
         res.status(200).send("added user");
     } catch(error) {
@@ -172,7 +174,8 @@ app.get("/getcookie/:cookie", async (req, res) => {
             "lastname": response.lastname,
             "email": response.email,
             "id": `${response._id}`,
-            "friendList": response.friendList
+            "friendList": response.friendList,
+            "friendRequests": response.friendRequests
         });
       }
       catch (err) {
@@ -202,6 +205,136 @@ app.get("/messages", async (req, res) => {
     })
     res.status(200).send(queriedData);
 })
+
+
+app.get("/searchForUsers/:searchQuery", async (req, res) => {
+    let searchQuery = req.params.searchQuery;
+
+    let temp = [];
+    try {
+        const response = await users
+        .find({ "username": { $regex: searchQuery, $options: 'i' } })
+        .toArray((err, result) => {
+            if (err) throw err;
+            return result
+        });
+        if (response === null) {
+            throw TypeError;
+        }
+        for (let index = 0; index < response.length; index++) {
+            temp.push(response[index].username);
+        }
+        console.log(temp)
+        
+        res.status(200).send(temp);
+      }
+      catch (err) {
+        if (err.name === "TypeError"){
+          res.sendStatus(400);
+        }
+        else {
+          res.sendStatus(500)
+        }
+      }  
+})
+
+app.patch("/removeFriend", async (req, res) => {
+
+    let friendUsername = req.body.friendUsername;
+    let id = new ObjectId(req.body.id);
+    let username = req.body.username;
+    let friendId = new ObjectId( await getIdInstedOfUsername(friendUsername));
+
+    try{
+        users.updateOne(
+            { _id: id },
+            { $pull: { friendList: friendUsername } })
+        users.updateOne(
+            { _id: friendId },
+            { $pull: { friendList: username } })
+        res.sendStatus(200);
+    }
+    catch(err) {
+        if (err.name === "TypeError"){
+          res.sendStatus(400);
+        }
+        else {
+          res.sendStatus(500)
+        }
+    }    
+})
+
+app.patch("/sendRequest", async (req, res) => {
+    let friendUsername = req.body.friendUsername;
+    let username = req.body.username;
+    let friendId = new ObjectId( await getIdInstedOfUsername(friendUsername));
+    if(friendUsername === username){
+        res.sendStatus(200);
+        return
+    }
+    try{
+        users.updateOne(
+        { _id: friendId },
+        { $addToSet: { friendRequests: username } })
+        res.sendStatus(200);
+    }
+    catch(err) {
+        if (err.name === "TypeError"){
+          res.sendStatus(400);
+        }
+        else {
+          res.sendStatus(500)
+        }
+    }    
+})
+
+app.patch("/acceptRequest", async (req, res) => {
+
+    let friendUsername = req.body.friendUsername;
+    let id = new ObjectId(req.body.id);
+    let username = req.body.username;
+    let friendId = new ObjectId( await getIdInstedOfUsername(friendUsername));
+    try{
+        users.updateOne(
+            { _id: id },
+            { $push: { friendList: friendUsername } })
+        users.updateOne(
+            { _id: id },
+            { $pull: { friendRequests: friendUsername } })
+        users.updateOne(
+            { _id: friendId },
+            { $push: { friendList: username } })
+        res.sendStatus(200);
+    }
+    catch(err) {
+        if (err.name === "TypeError"){
+          res.sendStatus(400);
+        }
+        else {
+          res.sendStatus(500)
+        }
+    }    
+})
+
+app.patch("/declineRequest", async (req, res) => {
+    let request = req.body.request;
+    let id = new ObjectId(req.body.id);
+    try{
+        users.updateOne(
+        { _id: id },
+        { $pull: { friendRequests: request } })
+        res.sendStatus(200);
+    }
+    catch(err) {
+        if (err.name === "TypeError"){
+          res.sendStatus(400);
+        }
+        else {
+          res.sendStatus(500)
+        }
+    }    
+})
+
 
 io.on('connection', (socket) => {
     console.log('a user connected');
