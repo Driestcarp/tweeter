@@ -4,8 +4,11 @@ import { loadPosts } from "@/app";
 import { io } from 'socket.io-client';
 const posts = ref([]);
 const load = async () => {
-    posts.value = await loadPosts()
+    let tempList = await loadPosts()
+    tempList.reverse()
+    posts.value = tempList
 }
+
 load();
 const socket = io("http://localhost:8080");
 socket.on('connect', () => {
@@ -38,6 +41,3 @@ socket.on('broadcast', () => {
   }
 </style>
 
-
-<script>
-</script>

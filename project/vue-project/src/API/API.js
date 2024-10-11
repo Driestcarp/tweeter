@@ -24,8 +24,6 @@ const io = new Server(server, {
 });
 
 
-
-
 app.use(express.static('client'));
 app.use(express.json());
 app.use(mongoSanitize());
@@ -37,10 +35,7 @@ app.use(cors({
 const changeStream = posts.watch();
 changeStream.on('change', next => {
     console.log("Database updated");
-    
-    io.emit('broadcast',"AAA")
-        
-    
+        io.emit('broadcast',"AAA")
 });
 
 app.get('/', (req, res) => {  
@@ -89,15 +84,31 @@ app.post("/createPost", (req, res) => {
     }
   });
 
-app.get("/posts", async (req, res) => {
-    const queriedData = await posts
-    .find({})
-    .toArray((err, result) => {
-      if (err) throw err;
-      return result
-    })
-    res.status(200).send(queriedData);
-})
+const getIdInstedOfUsername = async (username) => {
+    try {
+        const response = await users.findOne({username: username});
+        return `${response._id}`;
+    } catch {
+        return ""
+    }
+}
+
+app.post("/posts", async (req, res) => {
+    let friendList = req.body.friendList;
+
+    let temp = [];
+    for(let i = 0; i < friendList.length; i++){
+        let uid = await getIdInstedOfUsername(friendList[i]);
+        const queriedData = await posts
+        .find({sender: uid})
+        .toArray((err, result) => {
+            if (err) throw err;
+            return result
+        })
+        temp = temp.concat(queriedData);
+    }
+    res.status(200).send(temp)
+});
 
 app.post('/register', async (req, res) => {
     if (await users.findOne({username: req.body.username}) !== null){
@@ -123,7 +134,8 @@ app.post('/register', async (req, res) => {
             email: req.body.email,
             firstname: req.body.firstname,
             lastname: req.body.lastname,
-            sessionToken: ""
+            sessionToken: "",
+            friendList: [req.body.username]
         });
         res.status(200).send("added user");
     } catch(error) {
@@ -159,7 +171,8 @@ app.get("/getcookie/:cookie", async (req, res) => {
             "firstname": response.firstname,
             "lastname": response.lastname,
             "email": response.email,
-            "id": `${response._id}`
+            "id": `${response._id}`,
+            "friendList": response.friendList
         });
       }
       catch (err) {

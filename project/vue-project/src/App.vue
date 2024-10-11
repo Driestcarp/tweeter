@@ -2,9 +2,9 @@
 <script setup>
 import { newPost, loadPosts } from './app';
 import Posts from './components/Posts.vue';
+import Navbar from './components/Navbar.vue';
 import { ref } from 'vue'
 const getCookie = (name) => {
-    console.log(document.cookie)
     let cookieArr = document.cookie.split(";");
     for (let i = 0; i < cookieArr.length; i++) {
         let cookiePair = cookieArr[i].split("=");
@@ -20,7 +20,7 @@ const username = ref("");
 const isLoggedIn = ref(false);
 const postText = ref("");
 
-async function chechLogin() {
+async function checkLogin() {
     try {
         const response = await fetch(`http://localhost:8080/getcookie/${getCookie("sessionToken")}`, {
             method: "GET"
@@ -35,8 +35,13 @@ async function chechLogin() {
     } else {
         username.value = "Signed Out";
     }
+    let now = new Date();
+    now.setTime(now.getTime() + (1 * 24 * 60 * 60 * 1000)); // 1 day in milliseconds
+    let expires = "expires=" + now.toUTCString();
+    console.log(data.value.friendList)
+    document.cookie = `friendList=${data.value.friendList};` + expires + ";path=/";
 }
-chechLogin();
+checkLogin()
 async function signout() {
     try {
         const response = await fetch(`http://localhost:8080/signout/${getCookie("sessionToken")}`, {
@@ -56,6 +61,7 @@ async function signout() {
 
 
 <template >
+    <Navbar />
     <h1>{{ username }}</h1>
     <div id="app">
         <a v-if="!isLoggedIn" href="/login">To login</a>
@@ -72,6 +78,7 @@ async function signout() {
 
     
 </template>
+
 
 <style>
 
