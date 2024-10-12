@@ -1,43 +1,41 @@
 <script setup>
-import { ref } from "vue"
-import { loadPosts } from "@/app";
-import { io } from 'socket.io-client';
-const posts = ref([]);
+import { ref } from 'vue'
+import { loadPosts } from '@/app'
+import { io } from 'socket.io-client'
+const posts = ref([])
 const load = async () => {
     let tempList = await loadPosts()
-    tempList.reverse()
+    tempList.sort((a, b) => b.date.localeCompare(a.date))
     posts.value = tempList
 }
 
-load();
-const socket = io("http://localhost:8080");
+load()
+const socket = io('http://localhost:8080')
 socket.on('connect', () => {
-    console.log('Connected to the server');
-});
+  console.log('Connected to the server')
+})
 
 socket.on('disconnect', () => {
-    console.log('Disconnected from the server');
-});
+  console.log('Disconnected from the server')
+})
 socket.on('broadcast', () => {
-    console.log('Database updated');
-    load();
-});
+  console.log('Database updated')
+  load()
+})
 </script>
 
 <template>
-<ul>
+  <ul>
     <li v-for="post in posts">
-        <p> {{ post.user.username }} </p>  
-        <p> {{ post.text }} </p>  
-        <hr>
+      <p>{{ post.user.username }}</p>
+      <p>{{ post.text }}</p>
+      <hr />
     </li>
-    
-</ul>
+  </ul>
 </template>
 
 <style>
-  ul {
-    list-style-type: none;
-  }
+ul {
+  list-style-type: none;
+}
 </style>
-

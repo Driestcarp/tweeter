@@ -3,5 +3,4 @@ import Register from './Register.vue'
 
 const app = createApp(Register)
 
-
 app.mount('#register')
