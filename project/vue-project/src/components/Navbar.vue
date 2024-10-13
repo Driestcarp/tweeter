@@ -50,62 +50,62 @@ async function signout() {
 </script>
 
 <template>
-<nav>
+  <nav>
     <div class="link">
-        <a href="/"><img src="../assets/home.png" alt="home" height="50px"></a>
+      <a href="/"><img src="../assets/home.png" alt="home" height="50px" /></a>
     </div>
-    
+
     <div class="link">
-        <a href="/profile"><img src="../assets/user.png" alt="profile" height="50px"></a>
+      <a href="/profile"><img src="../assets/user.png" alt="profile" height="50px" /></a>
     </div>
     <div class="name">
-        <h1>{{ username }}</h1>
+      <h1>{{ username }}</h1>
     </div>
     <div class="action">
-        <a v-if="!isLoggedIn" href="/login">To login</a>
-        <button v-if="isLoggedIn" @click="signout">Sign out</button>
+      <a v-if="!isLoggedIn" href="/login">To login</a>
+      <button v-if="isLoggedIn" @click="signout">Sign out</button>
     </div>
-</nav>
+  </nav>
 </template>
 
 <style>
 nav {
-    display: grid;
-    grid-template-columns: 1fr 1fr 3fr 1fr; 
-    width: 100vw;
-    height: 7vh;
-    background-color: #B7B7B7;
+  display: grid;
+  grid-template-columns: 1fr 1fr 3fr 1fr;
+  width: 100vw;
+  height: 7vh;
+  background-color: #b7b7b7;
 }
 
 .link {
-    height: 100%;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .name {
-    height: 100%;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .action {
-    height: 100%;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 ul {
-    list-style-type: none;
+  list-style-type: none;
 }
 h1 {
-    text-align: center;
+  text-align: center;
 }
 /* a {
     text-align: center;
@@ -116,10 +116,10 @@ h1 {
 } */
 
 a:hover {
-    background-color: rgb(238, 238, 238);
+  background-color: rgb(238, 238, 238);
 }
 
 a:active {
-    background-color: lightgray;
+  background-color: lightgray;
 }
 </style>

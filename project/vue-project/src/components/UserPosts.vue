@@ -27,34 +27,33 @@ load()
 </script>
 
 <template>
-<div class="post-list">
-    <div v-for="post in posts"class="post">
-        <a :href='`/user?user=${post.user.username}`'>{{ post.user.username }}</a>
-        <p>{{ post.text }}</p>
+  <div class="post-list">
+    <div v-for="post in posts" class="post">
+      <a :href="`/user?user=${post.user.username}`">{{ post.user.username }}</a>
+      <p>{{ post.text }}</p>
     </div>
-</div>
+  </div>
 </template>
 
 <style>
 .post-list {
-    width: 100vw;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .post {
-    padding: 1rem;
-    min-height: 10vh;
-    width: 30vw;
-    background-color: #B7B7B7;
-    margin: 0.5rem;
-    border-radius: 1rem;
+  padding: 1rem;
+  min-height: 10vh;
+  width: 30vw;
+  background-color: #b7b7b7;
+  margin: 0.5rem;
+  border-radius: 1rem;
 }
 
 .post > a {
-    text-decoration: none;
-    color: blue;
+  text-decoration: none;
+  color: blue;
 }
-
 </style>
