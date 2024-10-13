@@ -62,11 +62,6 @@ async function signout() {
 
 <template>
   <Navbar />
-  <h1>{{ username }}</h1>
-  <div id="app">
-    <a v-if="!isLoggedIn" href="/login">To login</a>
-    <button v-if="isLoggedIn" @click="signout">Sign out</button>
-  </div>
   <div class="cont" v-if="isLoggedIn">
     <textarea v-model="postText" id="postText" placeholder="Write Your Message"></textarea>
 
@@ -76,7 +71,7 @@ async function signout() {
     <p id="errorMsg"></p>
   </div>
   <hr />
-  <Posts />
+  <Posts v-if="isLoggedIn" />
 </template>
 
 <style>

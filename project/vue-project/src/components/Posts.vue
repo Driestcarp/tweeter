@@ -25,17 +25,35 @@ socket.on('broadcast', () => {
 </script>
 
 <template>
-  <ul>
-    <li v-for="post in posts">
-      <p>{{ post.user.username }}</p>
-      <p>{{ post.text }}</p>
-      <hr />
-    </li>
-  </ul>
+<div class="post-list">
+    <div v-for="post in posts"class="post">
+        <a :href='`/user?user=${post.user.username}`'>{{ post.user.username }}</a>
+        <p>{{ post.text }}</p>
+    </div>
+</div>
 </template>
 
 <style>
-ul {
-  list-style-type: none;
+
+.post-list {
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
+
+.post {
+    padding: 1rem;
+    min-height: 10vh;
+    width: 30vw;
+    background-color: #B7B7B7;
+    margin: 0.5rem;
+    border-radius: 1rem;
+}
+
+.post > a {
+    text-decoration: none;
+    color: blue;
+}
+
 </style>

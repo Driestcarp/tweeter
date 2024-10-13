@@ -31,15 +31,44 @@ const login = async () => {
 </script>
 
 <template>
-  <h1>Login</h1>
-  <div>
-    <form @submit.prevent="login" method="post">
-      <label for="username">Username</label>
-      <input v-model="username" type="text" name="username" placeholder="Username" />
-      <label for="password">Password</label>
-      <input v-model="password" type="password" name="password" placeholder="Password" />
-      <button type="submit">Login</button>
-    </form>
+<div class="container">
+    <h1>Login to Twtr</h1>
+    <div class="login-form">
+        <form @submit.prevent="login" method="post">
+            <label for="username">Username</label>
+            <input v-model="username" type="text" name="username" placeholder="Username" />
+            <label for="password">Password</label>
+            <input v-model="password" type="password" name="password" placeholder="Password" />
+            <button type="submit">Login</button>
+        </form>
+    </div>
     <a href="/register">No Account? Register</a>
-  </div>
+</div>
 </template>
+
+<style scoped>
+.container {
+    width: 30%;
+    height: 30%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex-direction: column;
+    background: white;
+    border-radius: 2rem;
+}
+
+.login-form {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.login-form > form {
+    display: flex;
+    justify-content: center;
+    align-items:center;
+    flex-direction: column;
+}
+</style>
