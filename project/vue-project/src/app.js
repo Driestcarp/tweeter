@@ -12,7 +12,7 @@ const newPost = async (id, text) => {
     return
   }
   try {
-    const response = await fetch('http://localhost:8080/createPost', {
+    await fetch('http://localhost:8080/createPost', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -172,66 +172,66 @@ const removeFriend = async (friendUsername, id, username) => {
 
 const sendRequest = async (request, username) => {
   //request är friends username
-  try {
-    const response = await fetch(`http://localhost:8080/sendRequest`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        friendUsername: request,
-        username: username
-      })
-    })
-  } catch (error) {
-    alert(error.response?.data?.message || 'An error occurred')
-  }
+    try {
+        await fetch(`http://localhost:8080/sendRequest`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                friendUsername: request,
+                username: username
+            })
+        })
+    } catch (error) {
+        alert(error.response?.data?.message || 'An error occurred')
+    }
 }
 
 const acceptRequest = async (friendUsername, id, username) => {
-  try {
-    const response = await fetch(`http://localhost:8080/acceptRequest`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        friendUsername: friendUsername,
-        id: id,
-        username: username
-      })
-    })
-  } catch (error) {
-    alert(error.response?.data?.message || 'An error occurred')
-  }
+    try {
+        await fetch(`http://localhost:8080/acceptRequest`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                friendUsername: friendUsername,
+                id: id,
+                username: username
+            })
+        })
+    } catch (error) {
+        alert(error.response?.data?.message || 'An error occurred')
+    }
 }
 
 const declineRequest = async (request, id) => {
-  try {
-    const response = await fetch(`http://localhost:8080/declineRequest`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        request: request,
-        id: id
-      })
-    })
-  } catch (error) {
-    alert(error.response?.data?.message || 'An error occurred')
-  }
+    try {
+        await fetch(`http://localhost:8080/declineRequest`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                request: request,
+                id: id
+            })
+        })
+    } catch (error) {
+        alert(error.response?.data?.message || 'An error occurred')
+    }
 }
 
 export {
-  newPost,
-  loadPosts,
-  checkLogin,
-  loadPostsFromUser,
-  getCookie,
-  getCurrentUser,
-  removeFriend,
-  acceptRequest,
-  declineRequest,
-  sendRequest
+    newPost,
+    loadPosts,
+    checkLogin,
+    loadPostsFromUser,
+    getCookie,
+    getCurrentUser,
+    removeFriend,
+    acceptRequest,
+    declineRequest,
+    sendRequest
 }
