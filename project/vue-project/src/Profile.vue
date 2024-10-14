@@ -3,6 +3,7 @@ import { newPost, loadPosts } from './app'
 import UserPosts from './components/UserPosts.vue'
 import Navbar from './components/Navbar.vue'
 import { ref } from 'vue'
+import { io } from 'socket.io-client'
 const getCookie = (name) => {
   let cookieArr = document.cookie.split(';')
   for (let i = 0; i < cookieArr.length; i++) {
@@ -45,21 +46,6 @@ async function checkLogin() {
   isLoaded.value = true
 }
 checkLogin()
-async function signout() {
-  try {
-    const response = await fetch(`http://localhost:8080/signout/${getCookie('sessionToken')}`, {
-      method: 'PUT'
-    })
-  } catch (error) {
-    alert(error.response?.data?.message || 'An error occurred')
-  }
-  var Cookies = document.cookie.split(';')
-  for (var i = 0; i < Cookies.length; i++) {
-    document.cookie = Cookies[i] + '=; expires=' + new Date(0).toUTCString()
-  }
-  isLoggedIn.value = false
-  username.value = 'Signed Out'
-}
 
 const searchForUsers = async () => {
   try {
@@ -68,9 +54,16 @@ const searchForUsers = async () => {
       const response = await fetch(`http://localhost:8080/searchForUsers/${searchQuery.value}`, {
         method: 'GET'
       })
-      searchedUsers.value = await response.json().then((d) => {
+      let temp= await response.json().then((d) => {
+      
         return d
       })
+      getCookie("friendList").split(',').forEach((friend) =>{
+        if (temp.includes(friend)) {
+          temp = temp.filter(item => item !== friend);  
+        }
+      })
+      searchedUsers.value = temp;
       console.log(searchedUsers.value)
       return
     }
@@ -79,6 +72,11 @@ const searchForUsers = async () => {
     alert(e)
   }
 }
+const socket = io('http://localhost:8080')
+socket.on('usersUpdated', () => {
+  console.log('Database (users) updated')
+  checkLogin()
+})
 </script>
 
 <template>
@@ -88,14 +86,15 @@ const searchForUsers = async () => {
     <hr />
     <p>Friends:</p>
     <div v-for="friend in data.friendList">
-      <div v-if="friend != data.username">
+      <div v-if="friend != data.username" class="box">
         <label> {{ friend }} </label>
+        <button @click="goToFriend(friend)"> Go to profile</button>
         <button @click="removeFriend(friend, data.id, data.username)">Remove</button>
       </div>
     </div>
     <hr />
     <p>Requests:</p>
-    <div v-for="request in data.friendRequests">
+    <div v-for="request in data.friendRequests" class="box">
       <label> {{ request }}</label>
       <button @click="acceptRequest(request, data.id, data.username)">accept</button>
       <button @click="declineRequest(request, data.id)">decline</button>
@@ -117,6 +116,10 @@ const searchForUsers = async () => {
 </template>
 
 <script>
+function goToFriend(username){
+  window.location.replace(`/user?user=${username}`)
+}
+
 const removeFriend = async (friendUsername, id, username) => {
   try {
     const response = await fetch(`http://localhost:8080/removeFriend`, {
@@ -192,6 +195,16 @@ const declineRequest = async (request, id) => {
 <style>
 button {
   margin: 1px;
+  margin-left: 5px;
+}
+hr{
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+.box {
+  display: grid;
+  grid-template-columns: 3fr 2fr 2fr;
+  width: 20%;
   margin-left: 5px;
 }
 </style>

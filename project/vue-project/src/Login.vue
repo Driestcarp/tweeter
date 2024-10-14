@@ -16,13 +16,11 @@ const login = async () => {
         password: password.value
       })
     })
-
     const data = await response.json()
     let now = new Date()
     now.setTime(now.getTime() + 1 * 24 * 60 * 60 * 1000) // 1 day in milliseconds
     let expires = 'expires=' + now.toUTCString()
     document.cookie = `sessionToken=${data.token};` + expires + ';path=/'
-
     window.location.replace('/')
   } catch (error) {
     alert(error.response?.data?.message || 'An error occurred')

@@ -148,7 +148,6 @@ async function checkLogin() {
   let now = new Date()
   now.setTime(now.getTime() + 1 * 24 * 60 * 60 * 1000)
   let expires = 'expires=' + now.toUTCString()
-  console.log(data.value.friendList)
   document.cookie = `friendList=${data.value.friendList};` + expires + ';path=/'
 }
 
@@ -223,6 +222,49 @@ const declineRequest = async (request, id) => {
     }
 }
 
+
+const getChat = async (username, friendUsername) => {
+  const response = await fetch('http://localhost:8080/getChat', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      username: username,
+      friendUsername: friendUsername
+    })
+  })
+  let data = await response.json().then((r) => {
+    return r
+  })
+
+  return data
+}
+
+const sendDM = async (sender, receiver, message) => {
+   await fetch('http://localhost:8080/createDM', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      sender: sender,
+      receiver: receiver,
+      message: message
+    })
+  })
+}
+
+const getUsers = async ()=>{
+  let response = await fetch('http://localhost:8080/getAllUsernames', {
+    method: 'GET'
+  });
+  let data = await response.json().then((r) => {
+    return r;
+  })
+  return data
+}
+
 export {
     newPost,
     loadPosts,
@@ -233,5 +275,8 @@ export {
     removeFriend,
     acceptRequest,
     declineRequest,
-    sendRequest
+    sendRequest,
+    getChat,
+    sendDM,
+    getUsers
 }

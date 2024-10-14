@@ -14,6 +14,7 @@ const client = new MongoClient(uri)
 const db = client.db('Twtr')
 const users = db.collection('users')
 const posts = db.collection('posts')
+const chat = db.collection('chat')
 
 const app = express()
 const server = http.createServer(app)
@@ -37,7 +38,19 @@ app.use(
 const changeStream = posts.watch()
 changeStream.on('change', (next) => {
   console.log('Database updated')
-  io.emit('broadcast', 'AAA')
+  io.emit('postsUpdated', 'AAA')
+})
+
+const changeStream_users = users.watch()
+changeStream_users.on('change', (next) => {
+  console.log('Database updated')
+  io.emit('usersUpdated', 'AAA')
+})
+
+const changeStream_chat = chat.watch()
+changeStream_chat.on('change', (next) => {
+  console.log('Database updated')
+  io.emit('chatUpdated', 'AAA')
 })
 
 app.get('/', (req, res) => {
@@ -65,19 +78,19 @@ app.post('/createPost', (req, res) => {
   try {
     let toInsert = req.body
     let date = new Date()
-    let formattedDate =
-      date.getDate() +
-      '/' +
-      (date.getMonth() + 1) +
-      '/' +
-      date.getFullYear() +
-      ' ' +
-      date.getHours() +
-      ':' +
-      date.getMinutes() +
-      ':' +
-      date.getSeconds()
-    toInsert['date'] = formattedDate
+    // let formattedDate =
+    //   date.getDate() +
+    //   '/' +
+    //   (date.getMonth() + 1) +
+    //   '/' +
+    //   date.getFullYear() +
+    //   ' ' +
+    //   date.getHours() +
+    //   ':' +
+    //   date.getMinutes() +
+    //   ':' +
+    //   date.getSeconds()
+    toInsert['date'] = date.toString()
     console.log(toInsert.date)
     if (
       !toInsert.text ||
@@ -169,7 +182,7 @@ app.post('/login', async (req, res) => {
       return
     }
   }
-  res.sendStatus(418)
+  res.sendStatus(400)
 })
 
 app.get('/getcookie/:cookie', async (req, res) => {
@@ -196,11 +209,12 @@ app.get('/getcookie/:cookie', async (req, res) => {
   }
 })
 
-app.put('/signout/:cookie', (req, res) => {
+app.put('/signout/:cookie', async (req, res) => {
   try {
-    connection
+    await users.updateOne({ sessionToken: req.params.cookie }, { $set: { sessionToken: "" }})
+    res.sendStatus(200);
   } catch {
-    res.sendStatus(418)
+    res.sendStatus(400)
   }
 })
 
@@ -238,6 +252,21 @@ app.get('/searchForUsers/:searchQuery', async (req, res) => {
     } else {
       res.sendStatus(500)
     }
+  }
+})
+
+app.get('/getAllUsernames', async (req, res) => {
+  try {
+    const response = await users.find({}).toArray((err, res) => {
+      if (err) throw err
+      return res
+    });
+    for(let i = 0; i < response.length; i++) {
+      response[i] = response[i].username
+    }
+    res.status(200).send(response);
+  } catch {
+    return res.status(400).send([]);
   }
 })
 
@@ -316,10 +345,45 @@ app.patch('/declineRequest', async (req, res) => {
   }
 })
 
+app.post('/getChat', async (req, res) => {
+  let username = req.body.username
+  let friendUsername = req.body.friendUsername
+
+  const fromMe = await chat.find({sender: username, receiver: friendUsername }).toArray((err, result) => {
+    if (err) throw err
+    return result
+  })
+  const toMe = await chat.find({sender: friendUsername, receiver: username}).toArray((err, restult) => {
+    return result;
+  })
+  let temp = fromMe.concat(toMe)
+  temp.sort((a, b) => new Date(a.date) - new Date(b.date))
+  res.status(200).send(temp)
+})
+
+app.post('/createDM', async (req, res) => {
+  let sender = req.body.sender;
+  let receiver = req.body.receiver;
+  let message = req.body.message;
+  if (message === "") {
+    return res.sendStatus(400);
+  }
+  try {
+    await chat.insertOne({
+      sender: sender,
+      receiver: receiver,
+      message: message,
+      date: new Date().toString()
+    })
+    return res.sendStatus(200);
+  } catch {
+    return res.sendStatus(500);
+  }
+})
+
+
 io.on('connection', (socket) => {
-  console.log('a user connected')
   socket.on('disconnect', () => {
-    console.log('user disconnected')
   })
 })
 

@@ -5,20 +5,13 @@ import { io } from 'socket.io-client'
 const posts = ref([])
 const load = async () => {
   let tempList = await loadPosts()
-  tempList.sort((a, b) => b.date.localeCompare(a.date))
+  tempList.sort((a, b) => new Date(b.date) - new Date(a.date))
   posts.value = tempList
 }
 
 load()
 const socket = io('http://localhost:8080')
-socket.on('connect', () => {
-  console.log('Connected to the server')
-})
-
-socket.on('disconnect', () => {
-  console.log('Disconnected from the server')
-})
-socket.on('broadcast', () => {
+socket.on('postsUpdated', () => {
   console.log('Database updated')
   load()
 })
@@ -45,7 +38,7 @@ socket.on('broadcast', () => {
   padding: 1rem;
   min-height: 10vh;
   width: 30vw;
-  background-color: #b7b7b7;
+  background-color: #f1f1f1;
   margin: 0.5rem;
   border-radius: 1rem;
 }

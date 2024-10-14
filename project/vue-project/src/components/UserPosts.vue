@@ -6,21 +6,13 @@ const props = defineProps(['username'])
 const posts = ref([])
 const load = async () => {
   let tempList = await loadPostsFromUser(props.username)
-  tempList.sort((a, b) => b.date.localeCompare(a.date))
+  tempList.sort((a, b) => new Date(b.date) - new Date(a.date))
   posts.value = tempList
 }
 
 const socket = io('http://localhost:8080')
-socket.on('connect', () => {
-  console.log('Connected to the server')
-  load()
-})
-
-socket.on('disconnect', () => {
-  console.log('Disconnected from the server')
-})
-socket.on('broadcast', () => {
-  console.log('Database updated')
+socket.on('postsUpdated', () => {
+  console.log('Database (posts) updated')
   load()
 })
 load()
@@ -31,6 +23,7 @@ load()
     <div v-for="post in posts" class="post">
       <a :href="`/user?user=${post.user.username}`">{{ post.user.username }}</a>
       <p>{{ post.text }}</p>
+      {{ console.log(post) }}
     </div>
   </div>
 </template>
@@ -47,7 +40,7 @@ load()
   padding: 1rem;
   min-height: 10vh;
   width: 30vw;
-  background-color: #b7b7b7;
+  background-color: #f1f1f1;
   margin: 0.5rem;
   border-radius: 1rem;
 }

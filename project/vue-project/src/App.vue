@@ -43,21 +43,7 @@ async function checkLogin() {
   document.cookie = `friendList=${data.value.friendList};` + expires + ';path=/'
 }
 checkLogin()
-async function signout() {
-  try {
-    const response = await fetch(`http://localhost:8080/signout/${getCookie('sessionToken')}`, {
-      method: 'PUT'
-    })
-  } catch (error) {
-    alert(error.response?.data?.message || 'An error occurred')
-  }
-  var Cookies = document.cookie.split(';')
-  for (var i = 0; i < Cookies.length; i++) {
-    document.cookie = Cookies[i] + '=; expires=' + new Date(0).toUTCString()
-  }
-  isLoggedIn.value = false
-  username.value = 'Signed Out'
-}
+
 </script>
 
 <template>
@@ -78,32 +64,30 @@ async function signout() {
 .cont > textarea {
   padding: 20px;
   height: 100%;
-  width: 90%;
+  width: 100%;
   border: 1px black solid;
-  border-radius: 20px;
   resize: none;
   font-size: 2em;
 }
 
 .post-button {
   grid-row: span 2;
-  width: 20rem;
+  width: 100%;
   font-size: 50px;
-  border-radius: 20px;
   border: 1px black solid;
 }
 
 .post-button:hover {
-  background-color: rgb(255, 0, 0);
+  background-color: rgba(255, 0, 0, 0.1);
 }
 
 .post-button:active {
-  background-color: rgb(0, 255, 0);
+  background-color: rgb(0, 255, 0, 0.1);
 }
 .message-max {
   align-self: flex-start;
-  color: red;
-  margin-left: 2.5%;
+  color: rgb(63, 0, 0);
+  
 }
 
 #errorMsg {
