@@ -12,7 +12,6 @@ const load = async () => {
 
 const socket = io('http://localhost:8080')
 socket.on('postsUpdated', () => {
-  console.log('Database (posts) updated')
   load()
 })
 load()
@@ -23,7 +22,6 @@ load()
     <div v-for="post in posts" class="post">
       <a :href="`/user?user=${post.user.username}`">{{ post.user.username }}</a>
       <p>{{ post.text }}</p>
-      {{ console.log(post) }}
     </div>
   </div>
 </template>

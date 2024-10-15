@@ -27,27 +27,21 @@ async function checkLogin() {
   let now = new Date()
   now.setTime(now.getTime() + 1 * 24 * 60 * 60 * 1000)
   let expires = 'expires=' + now.toUTCString()
-  console.log(data.value.friendList)
   document.cookie = `friendList=${data.value.friendList};` + expires + ';path=/'
 }
 checkLogin()
 async function signout() {
-  // console.log("got here sing out")
   try {
     const response = await fetch(`http://localhost:8080/signout/${getCookie('sessionToken')}`, {
       method: 'PUT'
     })
-    console.log("got here sing out in try")
   } catch (error) {
-    console.log("in catchs")
     alert(error.response?.data?.message || 'An error occurred')
   }
-  // console.log("got here sing out")
   var Cookies = document.cookie.split(';')
   for (var i = 0; i < Cookies.length; i++) {
     document.cookie = Cookies[i] + '=; expires=' + new Date(0).toUTCString()
   }
-  // isLoggedIn.value = false
   username.value = 'Signed Out'
   window.location.replace('/')
 }

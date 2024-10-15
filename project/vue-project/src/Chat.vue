@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, nextTick } from 'vue'
 import Navbar from './components/Navbar.vue'
 import UserPosts from './components/UserPosts.vue'
 import { getCurrentUser, acceptRequest, declineRequest, removeFriend, sendRequest, getChat, sendDM, getUsers } from './app'
@@ -15,10 +15,19 @@ const users = ref([])
 
 const loadUsernames = async () => {
   users.value = await getUsers()
-  console.log(users.value)
 }
 
 const chatRef = ref()
+
+async function loadChat(){
+  chatRef.value = await getChat(currentUsername.value, friendUsername.value)
+  
+    nextTick(() => {
+      scrollToBottom()
+    })  
+    
+}
+
 const loadCurrentUserStats = async () => {
   try{
     currentUser.value = await getCurrentUser()
@@ -28,6 +37,9 @@ const loadCurrentUserStats = async () => {
       window.location.replace('/chat')
     }
     chatRef.value = await getChat(currentUsername.value, friendUsername.value)
+    nextTick(() => {
+      scrollToBottom()
+    })
   } catch{
     friendUsername.value = false;
     loadUsernames();
@@ -35,15 +47,17 @@ const loadCurrentUserStats = async () => {
 
 }
 
-async function loadChat(){
-  chatRef.value = await getChat(currentUsername.value, friendUsername.value)
+const scrollToBottom = () => {
+  const scrollableDiv = document.getElementById('scrollableDiv')
+  scrollableDiv.scrollTo({
+    top: scrollableDiv.scrollHeight,
+  })
 }
 
 const chatWith = (username) => {
   window.location.replace("/chat?with="+username)
 }
 
-loadChat()
 loadCurrentUserStats()
 
 const goToProfile = (username) =>{
@@ -53,7 +67,6 @@ const goToProfile = (username) =>{
 
 const socket = io('http://localhost:8080')
 socket.on('chatUpdated', () => {
-  console.log('Database (Chat) updated')
   loadChat()
 })
 </script>
@@ -61,13 +74,13 @@ socket.on('chatUpdated', () => {
 <template>
   <Navbar />
   <div v-if="friendUsername" class="chatArea">
-    <div class="temp">
+    <div class="temp" id="scrollableDiv">
       <div v-for="text in chatRef" style="width: 100%;">
         <div v-if="text.sender === currentUsername" class="fromYou">{{ text.message }}</div>
         <div v-if="text.receiver === currentUsername" class="toYou">{{ text.message }}</div>
       </div>
     </div>
-    <form class="textForm" @submit.prevent="sendDM(currentUsername, friendUsername, message); message=''">
+    <form class="textForm" @submit.prevent="sendDM(currentUsername, friendUsername, message); message='';">
       <input v-model="message" type="text" :placeholder="`Send message to ${friendUsername}`" class="message-field">
       <input type="submit" value="send" style="padding-left: 15px; padding-right: 15px;">
     </form>
@@ -77,12 +90,11 @@ socket.on('chatUpdated', () => {
     <div v-for="user in users">
       <div v-if="user !== currentUsername" class="box">
         {{ user }}
-        <button @click="chatWith(user)">Chat</button>
-        <button @click="goToProfile(user)">Go to profile</button>
+        <button class="item" @click="chatWith(user)">Chat</button>
+        <button class="item" @click="goToProfile(user)">Go to profile</button>
       </div>
     </div>
   </div>
-   
 </template>
 
 
@@ -105,7 +117,7 @@ socket.on('chatUpdated', () => {
   padding: 5px;
   padding-bottom: 10px;
   width: 50%;
-  overflow: scroll;
+  overflow-y: scroll;
   height: 90%;
 
 }
@@ -124,15 +136,16 @@ socket.on('chatUpdated', () => {
   padding: .75rem;
   margin: .5rem;
   max-width: 60%;
-  border-radius: 10px;
-  overflow:hidden;
+  border-radius: 10px; 
+  /* overflow:hidden;  */
   overflow-wrap: break-word;
 }
 .fromYou {
+  position: relative;
   color: white;
   background-color: rgba(0, 0, 187, 0.85);
   border-radius: 10px;
-  border-bottom-right-radius: 0px;
+  /* border-bottom-right-radius: 0px; */
   float: right;
 }
 .toYou {
@@ -140,8 +153,37 @@ socket.on('chatUpdated', () => {
   color: white;
   background-color: rgba(0, 128, 0, 0.85);
   border-radius: 10px;
-  border-bottom-left-radius: 0px;
+  /* border-bottom-left-radius: 0px; */
   float: left;
+}
+
+.toYou:after {
+	content: '';
+	position: absolute;
+	left: 0;
+	bottom: 5px;
+	width: 0;
+	height: 0;
+	border: 10px solid transparent;
+	border-right-color: rgba(0, 128, 0, 0.85);
+	border-left: 0;
+	border-bottom: 0;
+	margin-top: 0px;
+	margin-left: -9px;
+}
+.fromYou:after {
+	content: '';
+	position: absolute;
+	right: 0;
+	bottom: 5px;
+	width: 0;
+	height: 0;
+	border: 10px solid transparent;
+	border-left-color: rgba(0, 0, 187, 0.85);
+	border-right: 0;
+	border-bottom: 0;
+	margin-top: 5px;
+	margin-right: -9px;
 }
 
 .box {

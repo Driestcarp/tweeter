@@ -39,7 +39,6 @@ async function checkLogin() {
   let now = new Date()
   now.setTime(now.getTime() + 1 * 24 * 60 * 60 * 1000)
   let expires = 'expires=' + now.toUTCString()
-  console.log(data.value.friendList)
   document.cookie = `friendList=${data.value.friendList};` + expires + ';path=/'
 }
 checkLogin()

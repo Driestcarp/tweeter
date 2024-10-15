@@ -37,20 +37,17 @@ app.use(
 
 const changeStream = posts.watch()
 changeStream.on('change', (next) => {
-  console.log('Database updated')
-  io.emit('postsUpdated', 'AAA')
+  io.emit('postsUpdated')
 })
 
 const changeStream_users = users.watch()
 changeStream_users.on('change', (next) => {
-  console.log('Database updated')
-  io.emit('usersUpdated', 'AAA')
+  io.emit('usersUpdated')
 })
 
 const changeStream_chat = chat.watch()
 changeStream_chat.on('change', (next) => {
-  console.log('Database updated')
-  io.emit('chatUpdated', 'AAA')
+  io.emit('chatUpdated')
 })
 
 app.get('/', (req, res) => {
@@ -68,7 +65,6 @@ app.get('/user/:id', async (req, res) => {
     })
     return
   } catch {
-    console.log('fel')
     res.sendStatus(404)
     return
   }
@@ -78,20 +74,7 @@ app.post('/createPost', (req, res) => {
   try {
     let toInsert = req.body
     let date = new Date()
-    // let formattedDate =
-    //   date.getDate() +
-    //   '/' +
-    //   (date.getMonth() + 1) +
-    //   '/' +
-    //   date.getFullYear() +
-    //   ' ' +
-    //   date.getHours() +
-    //   ':' +
-    //   date.getMinutes() +
-    //   ':' +
-    //   date.getSeconds()
     toInsert['date'] = date.toString()
-    console.log(toInsert.date)
     if (
       !toInsert.text ||
       !toInsert.sender ||
@@ -243,7 +226,6 @@ app.get('/searchForUsers/:searchQuery', async (req, res) => {
     for (let index = 0; index < response.length; index++) {
       temp.push(response[index].username)
     }
-    console.log(temp)
 
     res.status(200).send(temp)
   } catch (err) {

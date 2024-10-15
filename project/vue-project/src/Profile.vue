@@ -41,7 +41,6 @@ async function checkLogin() {
   let now = new Date()
   now.setTime(now.getTime() + 1 * 24 * 60 * 60 * 1000)
   let expires = 'expires=' + now.toUTCString()
-  console.log(data.value.friendList)
   document.cookie = `friendList=${data.value.friendList};` + expires + ';path=/'
   isLoaded.value = true
 }
@@ -50,7 +49,6 @@ checkLogin()
 const searchForUsers = async () => {
   try {
     if (searchQuery.value != '') {
-      console.log(searchQuery.value)
       const response = await fetch(`http://localhost:8080/searchForUsers/${searchQuery.value}`, {
         method: 'GET'
       })
@@ -64,7 +62,6 @@ const searchForUsers = async () => {
         }
       })
       searchedUsers.value = temp;
-      console.log(searchedUsers.value)
       return
     }
     alert('No text')
@@ -74,7 +71,6 @@ const searchForUsers = async () => {
 }
 const socket = io('http://localhost:8080')
 socket.on('usersUpdated', () => {
-  console.log('Database (users) updated')
   checkLogin()
 })
 </script>

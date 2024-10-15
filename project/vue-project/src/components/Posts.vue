@@ -12,7 +12,6 @@ const load = async () => {
 load()
 const socket = io('http://localhost:8080')
 socket.on('postsUpdated', () => {
-  console.log('Database updated')
   load()
 })
 </script>

@@ -32,7 +32,6 @@ const loadCurrentUserStats = async () => {
 loadCurrentUserStats()
 const socket = io('http://localhost:8080')
 socket.on('usersUpdated', () => {
-  console.log('Database (users) updated')
   loadCurrentUserStats()
 })
 function goToChat(username){
