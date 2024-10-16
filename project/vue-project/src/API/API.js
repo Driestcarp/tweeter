@@ -363,7 +363,6 @@ app.post('/createDM', async (req, res) => {
   }
 })
 
-
 io.on('connection', (socket) => {
   socket.on('disconnect', () => {
   })

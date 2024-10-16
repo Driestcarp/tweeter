@@ -1,53 +1,53 @@
 <script setup>
-import { ref } from 'vue'
-import { loadPosts, getCookie } from '@/app'
-import { io } from 'socket.io-client'
+  import { ref } from 'vue'
+  import { loadPosts, getCookie } from '@/app'
+  import { io } from 'socket.io-client'
 
-const data = ref({})
-const username = ref('')
-const isLoggedIn = ref(false)
+  const data = ref({})
+  const username = ref('')
+  const isLoggedIn = ref(false)
 
-async function checkLogin() {
-  try {
-    const response = await fetch(`http://localhost:8080/getcookie/${getCookie('sessionToken')}`, {
-      method: 'GET'
-    })
-    data.value = await response.json().then((d) => {
-      return d
-    })
-    isLoggedIn.value = true
-  } catch (error) {
-    console.error(error)
+  async function checkLogin() {
+    try {
+      const response = await fetch(`http://localhost:8080/getcookie/${getCookie('sessionToken')}`, {
+        method: 'GET'
+      })
+      data.value = await response.json().then((d) => {
+        return d
+      })
+      isLoggedIn.value = true
+    } catch (error) {
+      console.error(error)
+    }
+    if (isLoggedIn.value) {
+      username.value = data.value.username
+    } else {
+      username.value = 'Signed Out'
+    } 
+    let now = new Date()
+    now.setTime(now.getTime() + 1 * 24 * 60 * 60 * 1000)
+    let expires = 'expires=' + now.toUTCString()
+    document.cookie = `friendList=${data.value.friendList};` + expires + ';path=/'
   }
-  if (isLoggedIn.value) {
-    username.value = data.value.username
-  } else {
+  checkLogin()
+  async function signout() {
+    try {
+      const response = await fetch(`http://localhost:8080/signout/${getCookie('sessionToken')}`, {
+        method: 'PUT'
+      })
+    } catch (error) {
+      alert(error.response?.data?.message || 'An error occurred')
+    }
+    var Cookies = document.cookie.split(';')
+    for (var i = 0; i < Cookies.length; i++) {
+      document.cookie = Cookies[i] + '=; expires=' + new Date(0).toUTCString()
+    }
     username.value = 'Signed Out'
-  } 
-  let now = new Date()
-  now.setTime(now.getTime() + 1 * 24 * 60 * 60 * 1000)
-  let expires = 'expires=' + now.toUTCString()
-  document.cookie = `friendList=${data.value.friendList};` + expires + ';path=/'
-}
-checkLogin()
-async function signout() {
-  try {
-    const response = await fetch(`http://localhost:8080/signout/${getCookie('sessionToken')}`, {
-      method: 'PUT'
-    })
-  } catch (error) {
-    alert(error.response?.data?.message || 'An error occurred')
+    window.location.replace('/')
   }
-  var Cookies = document.cookie.split(';')
-  for (var i = 0; i < Cookies.length; i++) {
-    document.cookie = Cookies[i] + '=; expires=' + new Date(0).toUTCString()
+  function goToUser() {
+    window.location.replace(`/user?user=${username.value}`)
   }
-  username.value = 'Signed Out'
-  window.location.replace('/')
-}
-function goToUser() {
-  window.location.replace(`/user?user=${username.value}`)
-}
 </script>
 
 <template>
@@ -75,57 +75,57 @@ function goToUser() {
 </template>
 
 <style>
-nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 5fr 1fr ;
-  width: 100vw;
-  height: 8vh;
-  background-color: #b7b7b7;
-}
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 5fr 1fr ;
+    width: 100vw;
+    height: 8vh;
+    background-color: #b7b7b7;
+  }
 
-.link {
-  height: 100%;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
+  .link {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 
-.name {
-  height: 100%;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
+  .name {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 
-.action {
-  height: 100%;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
+  .action {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 
-ul {
-  list-style-type: none;
-}
-h1, a {
-    text-align: center;
-    margin: 0px;
-    text-decoration: none;
-    color: black;
-    padding: 5px;
-    border-radius: 20px;
-}
+  ul {
+    list-style-type: none;
+  }
+  h1, a {
+      text-align: center;
+      margin: 0px;
+      text-decoration: none;
+      color: black;
+      padding: 5px;
+      border-radius: 20px;
+  }
 
-h1:hover, a:hover {
-  background-color: rgb(238, 238, 238);
-  cursor:pointer;
-  
-}
+  h1:hover, a:hover {
+    background-color: rgb(238, 238, 238);
+    cursor:pointer;
+    
+  }
 
-h1:active, a:active {
-  background-color: lightgray;
-}
+  h1:active, a:active {
+    background-color: lightgray;
+  }
 </style>

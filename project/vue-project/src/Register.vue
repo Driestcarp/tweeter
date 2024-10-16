@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import md5 from 'js-md5'
 
 const username = ref('')
 const email = ref('')
@@ -9,10 +10,12 @@ const password = ref('')
 const confirmPassword = ref('')
 
 const register = async () => {
+  
   if (password.value !== confirmPassword.value) {
     alert('password')
     return
   }
+  let hash = md5(`--_-${password.value}¤${username.value}..knas`)
   try {
     const response = await fetch('http://localhost:8080/register', {
       method: 'POST',
@@ -21,15 +24,36 @@ const register = async () => {
       },
       body: JSON.stringify({
         username: username.value,
-        password: password.value,
+        password: hash,
         email: email.value,
         firstname: firstname.value,
         lastname: lastname.value
       })
     })
     if (response.ok) {
-      alert(`user: ${username.value} created`)
-      window.location.replace('/login')
+      try {
+        
+        const response = await fetch('http://localhost:8080/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            username: username.value,
+            password: hash
+          })
+        })
+        const data = await response.json()
+        let now = new Date()
+        now.setTime(now.getTime() + 1 * 24 * 60 * 60 * 1000) // 1 day in milliseconds
+        let expires = 'expires=' + now.toUTCString()
+        document.cookie = `sessionToken=${data.token};` + expires + ';path=/'
+        window.location.replace('/')
+      } catch (error) {
+        alert(error.response?.data?.message || 'An error occurred')
+      }
+      // alert(`user: ${username.value} created`)
+      // window.location.replace('/login')
     } else {
       alert('allt är ditt fel')
     }

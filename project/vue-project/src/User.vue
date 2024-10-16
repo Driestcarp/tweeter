@@ -1,42 +1,42 @@
 <script setup>
-import { ref } from 'vue'
-import Navbar from './components/Navbar.vue'
-import UserPosts from './components/UserPosts.vue'
-import { getCurrentUser, acceptRequest, declineRequest, removeFriend, sendRequest } from './app'
-import { io } from 'socket.io-client'
+  import { ref } from 'vue'
+  import Navbar from './components/Navbar.vue'
+  import UserPosts from './components/UserPosts.vue'
+  import { getCurrentUser, acceptRequest, declineRequest, removeFriend, sendRequest } from './app'
+  import { io } from 'socket.io-client'
 
-const username = ref(`${window.location.href.split('?')[1].split('=')[1]}`)
-const signedInUser = ref({})
-const isMe = ref(false)
-const isMyFriend = ref(false)
-const pendingRequest = ref(false)
-const currentUserId = ref('')
-const currentUsername = ref('')
+  const username = ref(`${window.location.href.split('?')[1].split('=')[1]}`)
+  const signedInUser = ref({})
+  const isMe = ref(false)
+  const isMyFriend = ref(false)
+  const pendingRequest = ref(false)
+  const currentUserId = ref('')
+  const currentUsername = ref('')
 
 
-const loadCurrentUserStats = async () => {
-  isMe.value = false;
-  isMyFriend.value = false;
-  pendingRequest.value = false
-  let currentUser = await getCurrentUser()
-  currentUserId.value = currentUser.id
-  currentUsername.value = currentUser.username
-  if (currentUser.username === username.value) {
-    isMe.value = true
-  } else if (currentUser.friendList.includes(username.value)) {
-    isMyFriend.value = true
-  } else if (currentUser.friendRequests.includes(username.value)) {
-    pendingRequest.value = true
+  const loadCurrentUserStats = async () => {
+    isMe.value = false;
+    isMyFriend.value = false;
+    pendingRequest.value = false
+    let currentUser = await getCurrentUser()
+    currentUserId.value = currentUser.id
+    currentUsername.value = currentUser.username
+    if (currentUser.username === username.value) {
+      isMe.value = true
+    } else if (currentUser.friendList.includes(username.value)) {
+      isMyFriend.value = true
+    } else if (currentUser.friendRequests.includes(username.value)) {
+      pendingRequest.value = true
+    }
   }
-}
-loadCurrentUserStats()
-const socket = io('http://localhost:8080')
-socket.on('usersUpdated', () => {
   loadCurrentUserStats()
-})
-function goToChat(username){
-  window.location.replace(`/chat?with=${username}`)
-}
+  const socket = io('http://localhost:8080')
+  socket.on('usersUpdated', () => {
+    loadCurrentUserStats()
+  })
+  function goToChat(username){
+    window.location.replace(`/chat?with=${username}`)
+  }
 </script>
 
 <template>
@@ -66,7 +66,7 @@ function goToChat(username){
 
 
 <style>
-h3{
-  text-align: center;
-}
+  h3{
+    text-align: center;
+  }
 </style>

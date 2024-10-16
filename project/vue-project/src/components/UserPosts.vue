@@ -1,20 +1,20 @@
 <script setup>
-import { ref } from 'vue'
-import { loadPostsFromUser } from '@/app'
-import { io } from 'socket.io-client'
-const props = defineProps(['username'])
-const posts = ref([])
-const load = async () => {
-  let tempList = await loadPostsFromUser(props.username)
-  tempList.sort((a, b) => new Date(b.date) - new Date(a.date))
-  posts.value = tempList
-}
+  import { ref } from 'vue'
+  import { loadPostsFromUser } from '@/app'
+  import { io } from 'socket.io-client'
+  const props = defineProps(['username'])
+  const posts = ref([])
+  const load = async () => {
+    let tempList = await loadPostsFromUser(props.username)
+    tempList.sort((a, b) => new Date(b.date) - new Date(a.date))
+    posts.value = tempList
+  }
 
-const socket = io('http://localhost:8080')
-socket.on('postsUpdated', () => {
+  const socket = io('http://localhost:8080')
+  socket.on('postsUpdated', () => {
+    load()
+  })
   load()
-})
-load()
 </script>
 
 <template>
@@ -27,24 +27,24 @@ load()
 </template>
 
 <style>
-.post-list {
-  width: 100vw;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
+  .post-list {
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
 
-.post {
-  padding: 1rem;
-  min-height: 10vh;
-  width: 30vw;
-  background-color: #f1f1f1;
-  margin: 0.5rem;
-  border-radius: 1rem;
-}
+  .post {
+    padding: 1rem;
+    min-height: 10vh;
+    width: 30vw;
+    background-color: #f1f1f1;
+    margin: 0.5rem;
+    border-radius: 1rem;
+  }
 
-.post > a {
-  text-decoration: none;
-  color: blue;
-}
+  .post > a {
+    text-decoration: none;
+    color: blue;
+  }
 </style>
