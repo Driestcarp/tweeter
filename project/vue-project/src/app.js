@@ -1,5 +1,5 @@
 // import { load } from "./components/Posts.vue";
-const newPost = async (id, text) => {
+const newPost = async (id, text, page) => {
   const field = document.getElementById('postText')
   const errorMsg = document.getElementById('errorMsg')
   let textToSend = text.trimStart()
@@ -19,7 +19,8 @@ const newPost = async (id, text) => {
       },
       body: JSON.stringify({
         text: textToSend,
-        sender: id
+        sender: id,
+        page: page
       })
     })
   } catch {
@@ -61,13 +62,13 @@ const getCurrentUser = async () => {
   return data
 }
 
-const loadPosts = async () => {
+const loadPosts = async (page) => {
   let cookieFriendList = getCookie('friendList')
-  console.log(cookieFriendList)
-  console.log('______________________')
+  // console.log(cookieFriendList)
+  // console.log('______________________')
   cookieFriendList = cookieFriendList.split(',')
-  console.log(cookieFriendList)
-  console.log('______________________')
+  // console.log(cookieFriendList)
+  // console.log('______________________')
 
   const response = await fetch('http://localhost:8080/posts', {
     method: 'POST',
@@ -75,7 +76,8 @@ const loadPosts = async () => {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      friendList: cookieFriendList
+      friendList: cookieFriendList,
+      page: page
     })
   })
   let data = await response.json().then((r) => {
@@ -105,7 +107,8 @@ const loadPostsFromUser = async (username) => {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      friendList: [username]
+      friendList: [username],
+      page: username
     })
   })
   let data = await response.json().then((r) => {

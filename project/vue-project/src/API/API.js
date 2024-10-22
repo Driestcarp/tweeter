@@ -79,7 +79,7 @@ app.post('/createPost', (req, res) => {
       !toInsert.text ||
       !toInsert.sender ||
       !toInsert.date ||
-      Object.keys(toInsert).length !== 3
+      Object.keys(toInsert).length !== 4
     ) {
       throw SyntaxError
     }
@@ -93,6 +93,7 @@ app.post('/createPost', (req, res) => {
     posts.insertOne(toInsert)
     res.sendStatus(200)
   } catch (error) {
+    console.log("Nåt är knasigt")
     res.sendStatus(400)
   }
 })
@@ -108,11 +109,12 @@ const getIdInstedOfUsername = async (username) => {
 
 app.post('/posts', async (req, res) => {
   let friendList = req.body.friendList
+  let page = req.body.page
 
   let temp = []
   for (let i = 0; i < friendList.length; i++) {
     let uid = await getIdInstedOfUsername(friendList[i])
-    const queriedData = await posts.find({ sender: uid }).toArray((err, result) => {
+    const queriedData = await posts.find({ sender: uid, page: page }).toArray((err, result) => {
       if (err) throw err
       return result
     })

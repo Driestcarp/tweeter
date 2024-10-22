@@ -50,7 +50,7 @@
   <div class="cont" v-if="isLoggedIn">
     <textarea v-model="postText" id="postText" placeholder="Write Your Message"></textarea>
 
-    <button class="post-button" @click="newPost(data.id, postText), (postText = '')" id="post">
+    <button class="post-button" @click="newPost(data.id, postText, ''), (postText = '')" id="post">
       Post
     </button>
     <p id="errorMsg"></p>
